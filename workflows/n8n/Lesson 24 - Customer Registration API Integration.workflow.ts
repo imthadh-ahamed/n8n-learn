@@ -2,26 +2,28 @@ import { workflow, node, links } from '@n8n-as-code/transformer';
 
 // <workflow-map>
 // Workflow : Lesson 24 - Customer Registration API Integration
-// Nodes   : 6  |  Connections: 5
+// Nodes   : 7  |  Connections: 6
 //
 // NODE INDEX
 // ──────────────────────────────────────────────────────────────────
 // Property name                    Node type (short)         Flags
 // Webhook                            webhook
-// ValidateEmail                      if
+// ValidateEmailCode                  code
+// IfEmailValid                       if
 // EditFieldsTransform                set
 // HttpRequestPostCustomer            httpRequest
 // EditFieldsProcessResponse          set
-// NoOpInvalidEmail                   noOp
+// NoOpInvalidEmailBreak              noOp
 //
 // ROUTING MAP
 // ──────────────────────────────────────────────────────────────────
 // Webhook
-//    → ValidateEmail
-//      → EditFieldsTransform
-//        → HttpRequestPostCustomer
-//          → EditFieldsProcessResponse
-//     .out(1) → NoOpInvalidEmail
+//    → ValidateEmailCode
+//      → IfEmailValid
+//        → EditFieldsTransform
+//          → HttpRequestPostCustomer
+//            → EditFieldsProcessResponse
+//       .out(1) → NoOpInvalidEmailBreak
 // </workflow-map>
 
 // =====================================================================
@@ -34,7 +36,12 @@ import { workflow, node, links } from '@n8n-as-code/transformer';
     active: false,
     isArchived: false,
     projectId: 'I1SggWTrmwES72b7',
-    settings: { executionOrder: 'v1', callerPolicy: 'workflowsFromSameOwner', availableInMCP: false },
+    settings: {
+        executionOrder: 'v1',
+        callerPolicy: 'workflowsFromSameOwner',
+        availableInMCP: false,
+        binaryMode: 'separate',
+    },
 })
 export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
     // =====================================================================
@@ -47,35 +54,59 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
         name: 'Webhook',
         type: 'n8n-nodes-base.webhook',
         version: 1,
-        position: [240, 300],
+        position: [240, 304],
     })
     Webhook = {
+        httpMethod: 'POST',
         path: 'webhook-test',
+        responseCode: 201,
         options: {},
     };
 
     @node({
-        id: 'validate-email',
-        name: 'Validate Email',
+        id: 'validate-email-code',
+        name: 'Validate Email (Code)',
+        type: 'n8n-nodes-base.code',
+        version: 2,
+        position: [464, 304],
+    })
+    ValidateEmailCode = {
+        jsCode: `// Validate email: must exist and contain @
+return items.map(item => {
+  const email = item.json.body.email;
+  const isValidEmail = email && email.trim() !== "" && email.includes("@");
+  return {
+    json: {
+      ...item.json,
+      emailValid: isValidEmail
+    }
+  };
+});`,
+    };
+
+    @node({
+        id: 'if-email-valid',
+        name: 'IF - Email Valid?',
         type: 'n8n-nodes-base.if',
         version: 2,
-        position: [460, 300],
+        position: [688, 304],
     })
-    ValidateEmail = {
+    IfEmailValid = {
         conditions: {
             options: {
                 caseSensitive: true,
                 leftValue: '',
                 typeValidation: 'strict',
+                version: 1,
             },
             conditions: [
                 {
-                    id: 'email-condition',
-                    leftValue: '={{ $json.body.email }}',
-                    rightValue: '',
+                    id: 'email-valid-condition',
+                    leftValue: '={{ $json.emailValid }}',
+                    rightValue: true,
                     operator: {
-                        type: 'string',
-                        operation: 'notEquals',
+                        type: 'boolean',
+                        operation: 'equals',
                     },
                 },
             ],
@@ -89,11 +120,9 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
         name: 'Edit Fields - Transform',
         type: 'n8n-nodes-base.set',
         version: 3.4,
-        position: [680, 220],
+        position: [912, 224],
     })
     EditFieldsTransform = {
-        mode: 'manual',
-        duplicateItem: false,
         assignments: {
             assignments: [
                 {
@@ -130,14 +159,27 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
         name: 'HTTP Request - POST Customer',
         type: 'n8n-nodes-base.httpRequest',
         version: 4.1,
-        position: [900, 220],
+        position: [1120, 224],
     })
     HttpRequestPostCustomer = {
         method: 'POST',
         url: 'https://jsonplaceholder.typicode.com/users',
         sendBody: true,
         bodyParameters: {
-            parameters: [],
+            parameters: [
+                {
+                    name: 'name',
+                    value: '={{ $json.customerName }}',
+                },
+                {
+                    name: 'email',
+                    value: '={{ $json.customerEmail }}',
+                },
+                {
+                    name: 'city',
+                    value: '={{ $json.customerCity }}',
+                },
+            ],
         },
         options: {},
     };
@@ -147,11 +189,9 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
         name: 'Edit Fields - Process Response',
         type: 'n8n-nodes-base.set',
         version: 3.4,
-        position: [1120, 220],
+        position: [1344, 224],
     })
     EditFieldsProcessResponse = {
-        mode: 'manual',
-        duplicateItem: false,
         assignments: {
             assignments: [
                 {
@@ -169,7 +209,7 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
                 {
                     id: 'sync-status',
                     name: 'syncStatus',
-                    value: '=success',
+                    value: 'success',
                     type: 'string',
                 },
             ],
@@ -178,13 +218,13 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
     };
 
     @node({
-        id: 'invalid-email-handler',
-        name: 'No Op - Invalid Email',
+        id: 'invalid-email-break',
+        name: 'No Op - Invalid Email (Break)',
         type: 'n8n-nodes-base.noOp',
         version: 1,
-        position: [680, 380],
+        position: [912, 384],
     })
-    NoOpInvalidEmail = {};
+    NoOpInvalidEmailBreak = {};
 
     // =====================================================================
     // ROUTAGE ET CONNEXIONS
@@ -192,9 +232,10 @@ export class Lesson24CustomerRegistrationApiIntegrationWorkflow {
 
     @links()
     defineRouting() {
-        this.Webhook.out(0).to(this.ValidateEmail.in(0));
-        this.ValidateEmail.out(0).to(this.EditFieldsTransform.in(0));
-        this.ValidateEmail.out(1).to(this.NoOpInvalidEmail.in(0));
+        this.Webhook.out(0).to(this.ValidateEmailCode.in(0));
+        this.ValidateEmailCode.out(0).to(this.IfEmailValid.in(0));
+        this.IfEmailValid.out(0).to(this.EditFieldsTransform.in(0));
+        this.IfEmailValid.out(1).to(this.NoOpInvalidEmailBreak.in(0));
         this.EditFieldsTransform.out(0).to(this.HttpRequestPostCustomer.in(0));
         this.HttpRequestPostCustomer.out(0).to(this.EditFieldsProcessResponse.in(0));
     }
