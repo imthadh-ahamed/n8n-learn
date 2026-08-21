@@ -56,9 +56,19 @@
       "filename": "Lesson 33 - Merge Customer + Order Data.workflow.ts"
     },
     "m235g4x1h7EHXlZj": {
-      "lastSyncedHash": "243266de0f38dc21c9db95565a19bf28141a18afc4457f7b8dec4e850fd48d2e",
-      "lastSyncedAt": "2026-08-21T18:19:42.312Z",
+      "lastSyncedHash": "6f86dafe3fa0c00aaa423313f8c8f32adc46f233445fc38076a28ab07fc3b9c1",
+      "lastSyncedAt": "2026-08-21T18:25:52.331Z",
       "filename": "Lesson 41 - Structured AI Extraction.workflow.ts"
+    },
+    "l4OXmbxJif7GVG3G": {
+      "lastSyncedHash": "c0c168bfda9cc569ad36ea5ce31ea6db1063c593019eb598abccc8aa41a9cb6b",
+      "lastSyncedAt": "2026-08-21T18:45:54.513Z",
+      "filename": "Lesson 41 - AI Extraction with Groq LLM.workflow.ts"
+    },
+    "q4mDyMCUTozLzPrO": {
+      "lastSyncedHash": "e747897f60e9d2a356e6febd91baf160ab3787b7197c575fcb6c2a0de9a130b5",
+      "lastSyncedAt": "2026-08-21T18:50:31.474Z",
+      "filename": "My workflow 2.workflow.ts"
     }
   }
 }

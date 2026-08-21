@@ -45,7 +45,12 @@ import { workflow, node, links } from '@n8n-as-code/transformer';
     active: false,
     isArchived: false,
     projectId: 'I1SggWTrmwES72b7',
-    settings: { executionOrder: 'v1', callerPolicy: 'workflowsFromSameOwner', availableInMCP: false },
+    settings: {
+        executionOrder: 'v1',
+        callerPolicy: 'workflowsFromSameOwner',
+        availableInMCP: false,
+        binaryMode: 'separate',
+    },
 })
 export class Lesson41StructuredAiExtractionWorkflow {
     // =====================================================================
@@ -57,7 +62,7 @@ export class Lesson41StructuredAiExtractionWorkflow {
         name: 'Manual Trigger',
         type: 'n8n-nodes-base.manualTrigger',
         version: 1,
-        position: [240, 300],
+        position: [240, 304],
     })
     ManualTrigger = {};
 
@@ -66,7 +71,7 @@ export class Lesson41StructuredAiExtractionWorkflow {
         name: 'Input: Customer Message',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [460, 300],
+        position: [464, 304],
     })
     InputCustomerMessage = {
         jsCode: `// Simulate webhook input
@@ -85,7 +90,7 @@ return [
         name: 'Preprocess',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [680, 300],
+        position: [688, 304],
     })
     Preprocess = {
         jsCode: `// Preprocess: normalize the message
@@ -104,7 +109,7 @@ return items.map(item => {
         name: 'LLM: Extract Structure',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [900, 300],
+        position: [912, 304],
     })
     LlmExtractStructure = {
         jsCode: `// Simulate LLM extraction
@@ -148,7 +153,7 @@ return items.map(item => {
         name: 'Validate Schema',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [1120, 200],
+        position: [1120, 208],
     })
     ValidateSchema = {
         jsCode: `// Schema validation
@@ -198,7 +203,7 @@ return items.filter(item => {
         name: 'Database: Lookup Order',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [1120, 380],
+        position: [1120, 384],
     })
     DatabaseLookupOrder = {
         jsCode: `// Simulate database lookup
@@ -233,7 +238,7 @@ return items.map(item => {
         name: 'IF: Order Found & Authorized?',
         type: 'n8n-nodes-base.if',
         version: 2,
-        position: [1340, 290],
+        position: [1344, 304],
     })
     IfOrderFoundAuthorized = {
         conditions: {
@@ -241,6 +246,7 @@ return items.map(item => {
                 caseSensitive: true,
                 leftValue: '',
                 typeValidation: 'strict',
+                version: 1,
             },
             conditions: [
                 {
@@ -272,7 +278,7 @@ return items.map(item => {
         name: 'Execute: Create Request',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [1560, 150],
+        position: [1568, 160],
     })
     ExecuteCreateRequest = {
         jsCode: `// Process approved request
@@ -297,7 +303,7 @@ return items.map(item => {
         name: 'Escalate: Manual Review',
         type: 'n8n-nodes-base.code',
         version: 2,
-        position: [1560, 380],
+        position: [1568, 384],
     })
     EscalateManualReview = {
         jsCode: `// Handle denied/escalation
@@ -329,7 +335,7 @@ return items.map(item => {
         name: 'Success: Request Created',
         type: 'n8n-nodes-base.noOp',
         version: 1,
-        position: [1780, 150],
+        position: [1792, 160],
     })
     SuccessRequestCreated = {};
 
@@ -338,7 +344,7 @@ return items.map(item => {
         name: 'Escalation: Review Needed',
         type: 'n8n-nodes-base.noOp',
         version: 1,
-        position: [1780, 380],
+        position: [1792, 384],
     })
     EscalationReviewNeeded = {};
 
@@ -347,7 +353,7 @@ return items.map(item => {
         name: 'Invalid: Schema Failed',
         type: 'n8n-nodes-base.noOp',
         version: 1,
-        position: [1340, 480],
+        position: [1344, 480],
     })
     InvalidSchemaFailed = {};
 
